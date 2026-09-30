@@ -22,12 +22,18 @@ void loop() {
  
   digitalWrite(LED_RUNNING, LED_ON);
   delay(2000); // RUNNING state LED continously on
+  
+  // briefly turn on all status LEDs when entering ALARM state
+  digitalWrite(LED_READY, LED_ON);
+  digitalWrite(LED_ALARM, LED_ON);
+  delay(400);
+  digitalWrite(LED_READY, LED_OFF);
   digitalWrite(LED_RUNNING, LED_OFF);
   
   for (int i = 0; i < 4; i++) { // ALARM state LED blinking
     digitalWrite(LED_ALARM, LED_ON);
-    delay(250);
+    delay(200);
     digitalWrite(LED_ALARM, LED_OFF);
-    delay(250);
+    delay(200);
   }
 }
