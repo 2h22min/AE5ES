@@ -9,10 +9,12 @@ const int LED_ALARM = 11;
 
 const int BUTTON_START = A1;
 const int BUTTON_STOP = A2;
+const int BUTTON_ALARM = A3;
 
 void setup() {
   pinMode(BUTTON_START, INPUT);
   pinMode(BUTTON_STOP, INPUT);
+  pinMode(BUTTON_ALARM, INPUT);
 
   pinMode(LED_READY, OUTPUT);
   pinMode(LED_RUNNING, OUTPUT);
@@ -23,7 +25,9 @@ void setup() {
   digitalWrite(LED_ALARM, LED_OFF);
 }
 
-void loop() {  
+void loop() {
+  // start/stop toggle buttons
+
   if (digitalRead(BUTTON_START) == BUTTON_PRESSED){
     digitalWrite(LED_READY, LED_OFF);
     digitalWrite(LED_RUNNING, LED_ON);
@@ -32,6 +36,13 @@ void loop() {
   if (digitalRead(BUTTON_STOP) == BUTTON_PRESSED){
     digitalWrite(LED_READY, LED_ON);
     digitalWrite(LED_RUNNING, LED_OFF);
+  }
+
+  // alarm test push button
+  if (digitalRead(BUTTON_ALARM) == BUTTON_PRESSED){
+    digitalWrite(LED_ALARM, LED_ON);
+  } else {
+    digitalWrite(LED_ALARM, LED_OFF);
   }
 
   // digitalWrite(LED_RUNNING, LED_ON);
