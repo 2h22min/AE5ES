@@ -11,6 +11,8 @@ const int BUTTON_START = A1;
 const int BUTTON_STOP = A2;
 const int BUTTON_ALARM = A3;
 
+int blinkingMode = 0;
+
 void setup() {
   pinMode(BUTTON_START, INPUT);
   pinMode(BUTTON_STOP, INPUT);
@@ -43,6 +45,17 @@ void loop() {
     digitalWrite(LED_ALARM, LED_ON);
   } else {
     digitalWrite(LED_ALARM, LED_OFF);
+  }
+
+  // when START and STOP are pushed simultaneously,
+  // the program is blocked blinking both LEDs alternatedly
+  while (digitalRead(BUTTON_START) == BUTTON_PRESSED &&
+    digitalRead(BUTTON_STOP) == BUTTON_PRESSED)
+  {
+    blinkingMode = ~blinkingMode; // invert bit
+    digitalWrite(LED_READY, ~blinkingMode);
+    digitalWrite(LED_RUNNING, blinkingMode);
+    delay(70);
   }
 
   // digitalWrite(LED_RUNNING, LED_ON);
