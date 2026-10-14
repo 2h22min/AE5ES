@@ -17,6 +17,7 @@ int blinkingMode = 0;
 bool running = false; // (= ready state)
 int prevButtonState = BUTTON_RELEASED;
 int currButtonState = BUTTON_RELEASED;
+int pressCount = 0;
 
 void setup() {
   pinMode(BUTTON_START_STOP, INPUT);
@@ -44,7 +45,10 @@ void loop() {
   // start/stop toggle button press
   if (prevButtonState == BUTTON_RELEASED && currButtonState == BUTTON_PRESSED){
     running = !running;
+    pressCount++;
     Serial.println(running);
+    Serial.print("START/STOP presses: "); 
+    Serial.println(pressCount); 
     digitalWrite(LED_PRESS, LED_ON);
   } else {
     delay(100);
