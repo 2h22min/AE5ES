@@ -7,6 +7,7 @@ const int BUTTON_RELEASED = HIGH;
 const int LED_READY = 13;
 const int LED_RUNNING = 12;
 const int LED_ALARM = 11;
+const int LED_PRESS = 10;
 
 const int BUTTON_START_STOP = A1;
 const int BUTTON_RESET = A2;
@@ -25,10 +26,12 @@ void setup() {
   pinMode(LED_READY, OUTPUT);
   pinMode(LED_RUNNING, OUTPUT);
   pinMode(LED_ALARM, OUTPUT);
+  pinMode(LED_PRESS, OUTPUT);
 
   digitalWrite(LED_READY, LED_ON); // starts on
   digitalWrite(LED_RUNNING, LED_OFF); // starts off
   digitalWrite(LED_ALARM, LED_OFF);
+  digitalWrite(LED_PRESS, LED_OFF);
 
   Serial.begin(9600);
 }
@@ -42,6 +45,10 @@ void loop() {
   if (prevButtonState == BUTTON_RELEASED && currButtonState == BUTTON_PRESSED){
     running = !running;
     Serial.println(running);
+    digitalWrite(LED_PRESS, LED_ON);
+  } else {
+    delay(100);
+    digitalWrite(LED_PRESS, LED_OFF);
   }
 
   // reset button to ready state
