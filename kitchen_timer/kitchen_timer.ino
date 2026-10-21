@@ -1,8 +1,13 @@
+const int TIMER_DURATION = 5000;
+
 const int LED_ON = LOW;
 const int LED_OFF = HIGH;
 
 const int BUTTON_PRESSED = LOW;
 const int BUTTON_RELEASED = HIGH;
+
+const int BUZZER_ON = LOW;
+const int BUZZER_OFF = HIGH;
 
 const int LED_READY = 13;
 const int LED_RUNNING = 12;
@@ -13,8 +18,14 @@ const int BUTTON_START_STOP = A1;
 const int BUTTON_RESET = A2;
 const int BUTTON_ALARM = A3;
 
+const int BUZZER_PIN = 3;
+
+const int STATE_READY = 0;
+const int STATE_RUNNING = 1;
+const int STATE_ALARM = 2;
+
 int blinkingMode = 0;
-bool running = false; // (= ready state)
+int state = STATE_READY;
 int prevButtonState = BUTTON_RELEASED;
 int currButtonState = BUTTON_RELEASED;
 int pressCount = 0;
@@ -29,10 +40,10 @@ void setup() {
   pinMode(LED_ALARM, OUTPUT);
   pinMode(LED_PRESS, OUTPUT);
 
-  digitalWrite(LED_READY, LED_ON); // starts on
-  digitalWrite(LED_RUNNING, LED_OFF); // starts off
-  digitalWrite(LED_ALARM, LED_OFF);
+  pinMode(BUZZER_PIN, OUTPUT);
+
   digitalWrite(LED_PRESS, LED_OFF);
+  digitalWrite(BUZZER_PIN, BUZZER_OFF);
 
   Serial.begin(9600);
 }
@@ -44,12 +55,19 @@ void loop() {
 
   // start/stop toggle button press
   if (prevButtonState == BUTTON_RELEASED && currButtonState == BUTTON_PRESSED){
-    running = !running;
-    pressCount++;
-    Serial.println(running);
-    Serial.print("START/STOP presses: "); 
-    Serial.println(pressCount); 
-    digitalWrite(LED_PRESS, LED_ON);
+    delay(20); // give mechanical contacts time to settle for simple debounce
+
+    if (digitalRead(BUTTON_START_STOP) == BUTTON_PRESSED){
+      if (state == STATE_READY){
+        state = STATE_RUNNING;
+      } else if (state == STATE_RUNNING){
+        state = STATE_READY;
+      }
+      pressCount++;
+      Serial.print("START/STOP presses: "); 
+      Serial.println(pressCount); 
+      digitalWrite(LED_PRESS, LED_ON);
+    }
   } else {
     delay(100);
     digitalWrite(LED_PRESS, LED_OFF);
@@ -57,15 +75,34 @@ void loop() {
 
   // reset button to ready state
   if (digitalRead(BUTTON_RESET) == BUTTON_PRESSED){
-    running = false;
+    state = STATE_READY;
   }
 
-  if (running){
-    digitalWrite(LED_READY, LED_OFF);
-    digitalWrite(LED_RUNNING, LED_ON);
-  } else {  
+  if (state == STATE_READY){  
     digitalWrite(LED_READY, LED_ON);
     digitalWrite(LED_RUNNING, LED_OFF);
+
+  } else if (state == STATE_RUNNING) {
+    digitalWrite(LED_READY, LED_OFF);
+    digitalWrite(LED_RUNNING, LED_ON);
+    
+    delay(TIMER_DURATION);
+    // briefly turn on all status LEDs when entering ALARM state
+    digitalWrite(LED_READY, LED_ON);
+    digitalWrite(LED_ALARM, LED_ON);
+    delay(400);
+    digitalWrite(LED_READY, LED_OFF);
+    digitalWrite(LED_RUNNING, LED_OFF);
+    state = STATE_ALARM;
+
+  } else if (state == STATE_ALARM){
+    digitalWrite(LED_ALARM, LED_ON);
+    digitalWrite(BUZZER_PIN, BUZZER_ON);
+    delay(300);
+
+    digitalWrite(LED_ALARM, LED_OFF);
+    digitalWrite(BUZZER_PIN, BUZZER_OFF);
+    delay(300);
   }
 
   // alarm test push button
@@ -85,13 +122,6 @@ void loop() {
   //   digitalWrite(LED_RUNNING, blinkingMode);
   //   delay(70);
   // }
-
-  // // briefly turn on all status LEDs when entering ALARM state
-  // digitalWrite(LED_READY, LED_ON);
-  // digitalWrite(LED_ALARM, LED_ON);
-  // delay(400);
-  // digitalWrite(LED_READY, LED_OFF);
-  // digitalWrite(LED_RUNNING, LED_OFF);
   
   // for (int i = 0; i < 4; i++) { // ALARM state LED blinking
   //   digitalWrite(LED_ALARM, LED_ON);
