@@ -33,6 +33,7 @@ int pressCount = 0;
 
 unsigned long startTime = 0;
 unsigned long previousTime = 0;
+unsigned long currentTime = 0;
 
 void setup() {
   pinMode(BUTTON_START_STOP, INPUT);
@@ -65,12 +66,14 @@ void loop() {
       if (state == STATE_READY){
         startTime = millis();
         state = STATE_RUNNING;
+        Serial.print("Timer started at: ");
+        Serial.println(startTime); 
       } else if (state == STATE_RUNNING){
         state = STATE_READY;
       }
       pressCount++;
-      Serial.print("START/STOP presses: "); 
-      Serial.println(pressCount); 
+      Serial.print("START/STOP presses: ");
+      Serial.println(pressCount);
       digitalWrite(LED_PRESS, LED_ON);
     }
   } else {
@@ -95,12 +98,13 @@ void loop() {
     } else {
       digitalWrite(LED_ALARM, LED_OFF);
     }
-    
+
   } else if (state == STATE_RUNNING) {
     digitalWrite(LED_READY, LED_OFF);
     digitalWrite(LED_RUNNING, LED_ON);
+    currentTime = millis();
     // end state after interval has elapsed
-    if (millis() - startTime >= TIMER_DURATION) {
+    if (currentTime - startTime >= TIMER_DURATION) {
       // briefly turn on all status LEDs when entering ALARM state
       digitalWrite(LED_READY, LED_ON);
       digitalWrite(LED_ALARM, LED_ON);
@@ -108,6 +112,8 @@ void loop() {
       digitalWrite(LED_READY, LED_OFF);
       digitalWrite(LED_RUNNING, LED_OFF);
       state = STATE_ALARM;
+      Serial.print("Timer reached ALARM at: "); 
+      Serial.println(currentTime);
     }
   } else if (state == STATE_ALARM){
     if (millis() - previousTime >= ALARM_INTERVAL) {
