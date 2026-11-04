@@ -1,4 +1,4 @@
-const int TIMER_DURATION = 5000;
+const unsigned long TIMER_DURATION = 5000;
 
 const int LED_ON = LOW;
 const int LED_OFF = HIGH;
@@ -30,6 +30,8 @@ int prevButtonState = BUTTON_RELEASED;
 int currButtonState = BUTTON_RELEASED;
 int pressCount = 0;
 
+unsigned long startTime = 0;
+
 void setup() {
   pinMode(BUTTON_START_STOP, INPUT);
   pinMode(BUTTON_RESET, INPUT);
@@ -59,6 +61,7 @@ void loop() {
 
     if (digitalRead(BUTTON_START_STOP) == BUTTON_PRESSED){
       if (state == STATE_READY){
+        startTime = millis();
         state = STATE_RUNNING;
       } else if (state == STATE_RUNNING){
         state = STATE_READY;
@@ -85,16 +88,16 @@ void loop() {
   } else if (state == STATE_RUNNING) {
     digitalWrite(LED_READY, LED_OFF);
     digitalWrite(LED_RUNNING, LED_ON);
-    
-    delay(TIMER_DURATION);
-    // briefly turn on all status LEDs when entering ALARM state
-    digitalWrite(LED_READY, LED_ON);
-    digitalWrite(LED_ALARM, LED_ON);
-    delay(400);
-    digitalWrite(LED_READY, LED_OFF);
-    digitalWrite(LED_RUNNING, LED_OFF);
-    state = STATE_ALARM;
-
+    // end state after interval has elapsed
+    if (millis() - startTime >= TIMER_DURATION) {
+      // briefly turn on all status LEDs when entering ALARM state
+      digitalWrite(LED_READY, LED_ON);
+      digitalWrite(LED_ALARM, LED_ON);
+      delay(400);
+      digitalWrite(LED_READY, LED_OFF);
+      digitalWrite(LED_RUNNING, LED_OFF);
+      state = STATE_ALARM;
+    }
   } else if (state == STATE_ALARM){
     digitalWrite(LED_ALARM, LED_ON);
     digitalWrite(BUZZER_PIN, BUZZER_ON);
