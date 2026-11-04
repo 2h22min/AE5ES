@@ -1,4 +1,5 @@
 const unsigned long TIMER_DURATION = 5000;
+const unsigned long ALARM_INTERVAL = 300;
 
 const int LED_ON = LOW;
 const int LED_OFF = HIGH;
@@ -31,6 +32,7 @@ int currButtonState = BUTTON_RELEASED;
 int pressCount = 0;
 
 unsigned long startTime = 0;
+unsigned long previousTime = 0;
 
 void setup() {
   pinMode(BUTTON_START_STOP, INPUT);
@@ -84,7 +86,16 @@ void loop() {
   if (state == STATE_READY){  
     digitalWrite(LED_READY, LED_ON);
     digitalWrite(LED_RUNNING, LED_OFF);
+    digitalWrite(LED_ALARM, LED_OFF);
+    digitalWrite(BUZZER_PIN, BUZZER_OFF);
 
+    // alarm test push button
+    if (digitalRead(BUTTON_ALARM) == BUTTON_PRESSED){
+      digitalWrite(LED_ALARM, LED_ON);
+    } else {
+      digitalWrite(LED_ALARM, LED_OFF);
+    }
+    
   } else if (state == STATE_RUNNING) {
     digitalWrite(LED_READY, LED_OFF);
     digitalWrite(LED_RUNNING, LED_ON);
@@ -99,20 +110,12 @@ void loop() {
       state = STATE_ALARM;
     }
   } else if (state == STATE_ALARM){
-    digitalWrite(LED_ALARM, LED_ON);
-    digitalWrite(BUZZER_PIN, BUZZER_ON);
-    delay(300);
-
-    digitalWrite(LED_ALARM, LED_OFF);
-    digitalWrite(BUZZER_PIN, BUZZER_OFF);
-    delay(300);
-  }
-
-  // alarm test push button
-  if (digitalRead(BUTTON_ALARM) == BUTTON_PRESSED){
-    digitalWrite(LED_ALARM, LED_ON);
-  } else {
-    digitalWrite(LED_ALARM, LED_OFF);
+    if (millis() - previousTime >= ALARM_INTERVAL) {
+      blinkingMode = blinkingMode ^ 1; // invert (xor) bit
+      digitalWrite(LED_ALARM, blinkingMode);
+      digitalWrite(BUZZER_PIN, blinkingMode);
+      previousTime = millis();
+    }
   }
 
   // // when START/STOP and RESET are pushed simultaneously,
@@ -120,16 +123,9 @@ void loop() {
   // while (digitalRead(BUTTON_START_STOP) == BUTTON_PRESSED &&
   //   digitalRead(BUTTON_RESET) == BUTTON_PRESSED)
   // {
-  //   blinkingMode = ~blinkingMode; // invert bit
+  //   blinkingMode = blinkingMode ^ 1; // invert bit
   //   digitalWrite(LED_READY, ~blinkingMode);
   //   digitalWrite(LED_RUNNING, blinkingMode);
   //   delay(70);
-  // }
-  
-  // for (int i = 0; i < 4; i++) { // ALARM state LED blinking
-  //   digitalWrite(LED_ALARM, LED_ON);
-  //   delay(200);
-  //   digitalWrite(LED_ALARM, LED_OFF);
-  //   delay(200);
   // }
 }
