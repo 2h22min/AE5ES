@@ -1,3 +1,8 @@
+#include <MultiFunctionShield.h>
+
+// create object of the shield
+MultiFunctionShield MFS;
+
 const unsigned long TIMER_DURATION = 5000;
 const unsigned long ALARM_INTERVAL = 300;
 
@@ -19,7 +24,7 @@ const int BUTTON_START_STOP = A1;
 const int BUTTON_RESET = A2;
 const int BUTTON_ALARM = A3;
 
-const int BUZZER_PIN = 3;
+const int BUZZER_OUT_PIN = 3;
 
 const int STATE_READY = 0;
 const int STATE_RUNNING = 1;
@@ -30,6 +35,7 @@ int state = STATE_READY;
 int prevButtonState = BUTTON_RELEASED;
 int currButtonState = BUTTON_RELEASED;
 int pressCount = 0;
+int displaySeconds = 0;
 
 unsigned long startTime = 0;
 unsigned long previousTime = 0;
@@ -46,15 +52,18 @@ void setup() {
   pinMode(LED_ALARM, OUTPUT);
   pinMode(LED_PRESS, OUTPUT);
 
-  pinMode(BUZZER_PIN, OUTPUT);
+  pinMode(BUZZER_OUT_PIN, OUTPUT);
 
   digitalWrite(LED_PRESS, LED_OFF);
-  digitalWrite(BUZZER_PIN, BUZZER_OFF);
+  digitalWrite(BUZZER_OUT_PIN, BUZZER_OFF);
 
   Serial.begin(9600);
+  MFS.begin();
+  MFS.Clear();
 }
 
 void loop() {
+  MFS.Display(displaySeconds);
   // remember the previous state
   prevButtonState = currButtonState;
   currButtonState = digitalRead(BUTTON_START_STOP);
@@ -91,7 +100,8 @@ void loop() {
     digitalWrite(LED_READY, LED_ON);
     digitalWrite(LED_RUNNING, LED_OFF);
     digitalWrite(LED_ALARM, LED_OFF);
-    digitalWrite(BUZZER_PIN, BUZZER_OFF);
+    digitalWrite(BUZZER_OUT_PIN, BUZZER_OFF);
+    displaySeconds = TIMER_DURATION / 1000; //  configured duration in seconds
 
     // alarm test push button
     if (digitalRead(BUTTON_ALARM) == BUTTON_PRESSED){
@@ -120,12 +130,15 @@ void loop() {
       previousTime = currentTime;
       Serial.print("Elapsed countdown time: "); 
       Serial.println(elapsedCountdown);
+      displaySeconds = (TIMER_DURATION
+        - elapsedCountdown + 999) / 1000;  //  natural remaining seconds
     }
   } else if (state == STATE_ALARM){
+    displaySeconds = 0;
     if (millis() - previousTime >= ALARM_INTERVAL) {
       blinkingMode = blinkingMode ^ 1; // invert (xor) bit
       digitalWrite(LED_ALARM, blinkingMode);
-      digitalWrite(BUZZER_PIN, blinkingMode);
+      digitalWrite(BUZZER_OUT_PIN, blinkingMode);
       previousTime = millis();
     }
   }
