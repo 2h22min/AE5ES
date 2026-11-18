@@ -64,37 +64,7 @@ void setup() {
 
 void loop() {
   MFS.Display(displaySeconds);
-  // remember the previous state
-  prevButtonState = currButtonState;
-  currButtonState = digitalRead(BUTTON_START_STOP);
-
-  // start/stop toggle button press
-  if (prevButtonState == BUTTON_RELEASED && currButtonState == BUTTON_PRESSED){
-    delay(20); // give mechanical contacts time to settle for simple debounce
-
-    if (digitalRead(BUTTON_START_STOP) == BUTTON_PRESSED){
-      if (state == STATE_READY){
-        startTime = millis();
-        state = STATE_RUNNING;
-        Serial.print("Timer started at: ");
-        Serial.println(startTime); 
-      } else if (state == STATE_RUNNING){
-        state = STATE_READY;
-      }
-      pressCount++;
-      Serial.print("START/STOP presses: ");
-      Serial.println(pressCount);
-      digitalWrite(LED_PRESS, LED_ON);
-    }
-  } else {
-    delay(100);
-    digitalWrite(LED_PRESS, LED_OFF);
-  }
-
-  // reset button to ready state
-  if (digitalRead(BUTTON_RESET) == BUTTON_PRESSED){
-    state = STATE_READY;
-  }
+  taskButtons();
 
   if (state == STATE_READY){  
     digitalWrite(LED_READY, LED_ON);
@@ -142,15 +112,38 @@ void loop() {
       previousTime = millis();
     }
   }
+}
 
-  // // when START/STOP and RESET are pushed simultaneously,
-  // // the program is blocked blinking both LEDs alternatedly
-  // while (digitalRead(BUTTON_START_STOP) == BUTTON_PRESSED &&
-  //   digitalRead(BUTTON_RESET) == BUTTON_PRESSED)
-  // {
-  //   blinkingMode = blinkingMode ^ 1; // invert bit
-  //   digitalWrite(LED_READY, ~blinkingMode);
-  //   digitalWrite(LED_RUNNING, blinkingMode);
-  //   delay(70);
-  // }
+void taskButtons(){
+  // remember the previous state
+  prevButtonState = currButtonState;
+  currButtonState = digitalRead(BUTTON_START_STOP);
+
+  // start/stop toggle button press
+  if (prevButtonState == BUTTON_RELEASED && currButtonState == BUTTON_PRESSED){
+    delay(20); // give mechanical contacts time to settle for simple debounce
+
+    if (digitalRead(BUTTON_START_STOP) == BUTTON_PRESSED){
+      if (state == STATE_READY){
+        startTime = millis();
+        state = STATE_RUNNING;
+        Serial.print("Timer started at: ");
+        Serial.println(startTime); 
+      } else if (state == STATE_RUNNING){
+        state = STATE_READY;
+      }
+      pressCount++;
+      Serial.print("START/STOP presses: ");
+      Serial.println(pressCount);
+      digitalWrite(LED_PRESS, LED_ON);
+    }
+  } else {
+    delay(100);
+    digitalWrite(LED_PRESS, LED_OFF);
+  }
+
+  // reset button to ready state
+  if (digitalRead(BUTTON_RESET) == BUTTON_PRESSED){
+    state = STATE_READY;
+  }
 }
