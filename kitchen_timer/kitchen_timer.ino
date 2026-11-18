@@ -63,28 +63,10 @@ void setup() {
 }
 
 void loop() {
-  MFS.Display(displaySeconds);
   taskButtons();
   taskTimer();
-
-  if (state == STATE_READY){  
-    digitalWrite(LED_READY, LED_ON);
-    digitalWrite(LED_RUNNING, LED_OFF);
-    digitalWrite(LED_ALARM, LED_OFF);
-    digitalWrite(BUZZER_OUT_PIN, BUZZER_OFF);
-    displaySeconds = TIMER_DURATION / 1000; //  configured duration in seconds
-  } else if (state == STATE_RUNNING) {
-    digitalWrite(LED_READY, LED_OFF);
-    digitalWrite(LED_RUNNING, LED_ON);
-  } else if (state == STATE_ALARM){
-    displaySeconds = 0;
-    if (millis() - previousTime >= ALARM_INTERVAL) {
-      blinkingMode = blinkingMode ^ 1; // invert (xor) bit
-      digitalWrite(LED_ALARM, blinkingMode);
-      digitalWrite(BUZZER_OUT_PIN, blinkingMode);
-      previousTime = millis();
-    }
-  }
+  taskAlarm();
+  taskIndicators();
 }
 
 void taskButtons(){
@@ -129,12 +111,6 @@ void taskTimer(){
   elapsedCountdown = currentTime - startTime;
   // end state after interval has elapsed
   if (elapsedCountdown >= TIMER_DURATION) {
-    // briefly turn on all status LEDs when entering ALARM state
-    digitalWrite(LED_READY, LED_ON);
-    digitalWrite(LED_ALARM, LED_ON);
-    delay(400);
-    digitalWrite(LED_READY, LED_OFF);
-    digitalWrite(LED_RUNNING, LED_OFF);
     state = STATE_ALARM;
     Serial.print("Timer reached ALARM at: "); 
     Serial.println(currentTime);
@@ -142,7 +118,44 @@ void taskTimer(){
     previousTime = currentTime;
     Serial.print("Elapsed countdown time: "); 
     Serial.println(elapsedCountdown);
+  }
+}
+
+void taskAlarm(){
+  if (state != STATE_ALARM){
+    return;
+  }
+  if (millis() - previousTime >= ALARM_INTERVAL) {
+    blinkingMode = blinkingMode ^ 1; // invert (xor) bit
+    previousTime = millis();
+  }
+}
+
+void taskIndicators(){
+  if (state == STATE_READY){  
+    digitalWrite(LED_READY, LED_ON);
+    digitalWrite(LED_RUNNING, LED_OFF);
+    digitalWrite(LED_ALARM, LED_OFF);
+    digitalWrite(BUZZER_OUT_PIN, BUZZER_OFF);
+    displaySeconds = TIMER_DURATION / 1000; //  configured duration in seconds
+  } else if (state == STATE_RUNNING) {
+    digitalWrite(LED_READY, LED_OFF);
+    digitalWrite(LED_RUNNING, LED_ON);
     displaySeconds = (TIMER_DURATION
       - elapsedCountdown + 999) / 1000;  //  natural remaining seconds
+  } else if (state == STATE_ALARM) {
+    if (elapsedCountdown >= TIMER_DURATION) {
+      // briefly turn on all status LEDs when entering ALARM state
+      digitalWrite(LED_READY, LED_ON);
+      digitalWrite(LED_ALARM, LED_ON);
+      delay(400);
+      digitalWrite(LED_READY, LED_OFF);
+      digitalWrite(LED_RUNNING, LED_OFF);
+      elapsedCountdown = 0;
+    }
+    digitalWrite(LED_ALARM, blinkingMode);
+    digitalWrite(BUZZER_OUT_PIN, blinkingMode);
+    displaySeconds = 0;
   }
+  MFS.Display(displaySeconds);
 }
