@@ -65,6 +65,7 @@ void setup() {
 void loop() {
   MFS.Display(displaySeconds);
   taskButtons();
+  taskTimer();
 
   if (state == STATE_READY){  
     digitalWrite(LED_READY, LED_ON);
@@ -75,26 +76,6 @@ void loop() {
   } else if (state == STATE_RUNNING) {
     digitalWrite(LED_READY, LED_OFF);
     digitalWrite(LED_RUNNING, LED_ON);
-    currentTime = millis();
-    elapsedCountdown = currentTime - startTime;
-    // end state after interval has elapsed
-    if (elapsedCountdown >= TIMER_DURATION) {
-      // briefly turn on all status LEDs when entering ALARM state
-      digitalWrite(LED_READY, LED_ON);
-      digitalWrite(LED_ALARM, LED_ON);
-      delay(400);
-      digitalWrite(LED_READY, LED_OFF);
-      digitalWrite(LED_RUNNING, LED_OFF);
-      state = STATE_ALARM;
-      Serial.print("Timer reached ALARM at: "); 
-      Serial.println(currentTime);
-    } else if (currentTime - previousTime >= 1000) {  // once per second
-      previousTime = currentTime;
-      Serial.print("Elapsed countdown time: "); 
-      Serial.println(elapsedCountdown);
-      displaySeconds = (TIMER_DURATION
-        - elapsedCountdown + 999) / 1000;  //  natural remaining seconds
-    }
   } else if (state == STATE_ALARM){
     displaySeconds = 0;
     if (millis() - previousTime >= ALARM_INTERVAL) {
@@ -137,5 +118,31 @@ void taskButtons(){
   // reset button to ready state
   if (digitalRead(BUTTON_RESET) == BUTTON_PRESSED){
     state = STATE_READY;
+  }
+}
+
+void taskTimer(){
+  if (state != STATE_RUNNING) {
+    return;
+  }
+  currentTime = millis();
+  elapsedCountdown = currentTime - startTime;
+  // end state after interval has elapsed
+  if (elapsedCountdown >= TIMER_DURATION) {
+    // briefly turn on all status LEDs when entering ALARM state
+    digitalWrite(LED_READY, LED_ON);
+    digitalWrite(LED_ALARM, LED_ON);
+    delay(400);
+    digitalWrite(LED_READY, LED_OFF);
+    digitalWrite(LED_RUNNING, LED_OFF);
+    state = STATE_ALARM;
+    Serial.print("Timer reached ALARM at: "); 
+    Serial.println(currentTime);
+  } else if (currentTime - previousTime >= 1000) {  // once per second
+    previousTime = currentTime;
+    Serial.print("Elapsed countdown time: "); 
+    Serial.println(elapsedCountdown);
+    displaySeconds = (TIMER_DURATION
+      - elapsedCountdown + 999) / 1000;  //  natural remaining seconds
   }
 }
