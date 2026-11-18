@@ -72,14 +72,6 @@ void loop() {
     digitalWrite(LED_ALARM, LED_OFF);
     digitalWrite(BUZZER_OUT_PIN, BUZZER_OFF);
     displaySeconds = TIMER_DURATION / 1000; //  configured duration in seconds
-
-    // alarm test push button
-    if (digitalRead(BUTTON_ALARM) == BUTTON_PRESSED){
-      digitalWrite(LED_ALARM, LED_ON);
-    } else {
-      digitalWrite(LED_ALARM, LED_OFF);
-    }
-
   } else if (state == STATE_RUNNING) {
     digitalWrite(LED_READY, LED_OFF);
     digitalWrite(LED_RUNNING, LED_ON);
