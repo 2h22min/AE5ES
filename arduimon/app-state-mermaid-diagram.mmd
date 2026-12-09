@@ -1,0 +1,9 @@
+stateDiagram-v2
+    [*] --> IDLE
+    IDLE --> LED_SEQUENCE : Button 2 pressed
+    LED_SEQUENCE --> PLAYER_TURN : Sequence output finished
+    LED_SEQUENCE --> GAME_PAUSE : Button 2 pressed
+    GAME_PAUSE --> LED_SEQUENCE : Button 2 pressed
+    PLAYER_TURN --> LED_SEQUENCE : Correct input sequence in time
+    PLAYER_TURN --> IDLE : Incorrect input sequence
+    PLAYER_TURN --> IDLE : Turn timer ends
